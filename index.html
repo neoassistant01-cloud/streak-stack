@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StreakStack - Accountability First</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #0D0D0D;
+      --card-bg: #1A1A1A;
+      --primary: #FF4D00;
+      --secondary: #00E5CC;
+      --success: #39FF14;
+      --recovery: #FFD700;
+      --text: #FFFFFF;
+      --text-muted: #888888;
+      --font-heading: 'Bebas Neue', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+    }
+
+    html {
+      font-size: 16px;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+      background-image: 
+        radial-gradient(ellipse at 20% 0%, rgba(255, 77, 0, 0.15) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 100%, rgba(0, 229, 204, 0.1) 0%, transparent 50%);
+    }
+
+    /* Header */
+    .header {
+      padding: 24px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .logo h1 {
+      font-family: var(--font-heading);
+      font-size: 42px;
+      letter-spacing: 2px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .tagline {
+      font-size: 14px;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      background: var(--card-bg);
+      padding: 6px;
+      border-radius: 12px;
+    }
+
+    .nav-tab {
+      padding: 12px 24px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .nav-tab.active {
+      background: var(--primary);
+      color: var(--text);
+    }
+
+    .nav-tab:hover:not(.active) {
+      color: var(--text);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 32px 64px;
+    }
+
+    /* Tab Content */
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Goals Tab */
+    .goals-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+    }
+
+    .goals-header h2 {
+      font-family: var(--font-heading);
+      font-size: 32px;
+      letter-spacing: 1px;
+    }
+
+    .add-btn {
+      background: var(--primary);
+      border: none;
+      color: var(--text);
+      padding: 14px 28px;
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .add-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(255, 77, 0, 0.4);
+    }
+
+    .goals-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 24px;
+    }
+
+    /* Goal Card */
+    .goal-card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .goal-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: var(--primary);
+      transition: all 0.3s ease;
+    }
+
+    .goal-card.streak-burning::before {
+      background: var(--success);
+      box-shadow: 0 0 20px var(--success);
+    }
+
+    .goal-card.streak-recovering::before {
+      background: var(--recovery);
+    }
+
+    .goal-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .goal-identity {
+      font-size: 14px;
+      color: var(--secondary);
+      margin-bottom: 8px;
+      font-style: italic;
+    }
+
+    .goal-title {
+      font-family: var(--font-heading);
+      font-size: 24px;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+    }
+
+    .goal-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .streak-count {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .flame-icon {
+      font-size: 24px;
+      animation: none;
+    }
+
+    .streak-burning .flame-icon {
+      animation: flicker 0.5s infinite alternate;
+    }
+
+    @keyframes flicker {
+      from { transform: scale(1); }
+      to { transform: scale(1.1); }
+    }
+
+    .streak-burning .streak-count {
+      color: var(--success);
+      text-shadow: 0 0 10px var(--success);
+    }
+
+    .last-checkin {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .checkin-btn {
+      width: 100%;
+      background: linear-gradient(135deg, var(--primary), #ff6a00);
+      border: none;
+      color: var(--text);
+      padding: 14px;
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .checkin-btn:hover:not(:disabled) {
+      transform: scale(1.02);
+      box-shadow: 0 4px 20px rgba(255, 77, 0, 0.5);
+    }
+
+    .checkin-btn:disabled {
+      background: var(--card-bg);
+      border: 1px solid var(--success);
+      color: var(--success);
+      cursor: default;
+    }
+
+    .checkin-btn.checked-in {
+      background: var(--success);
+      color: var(--bg);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 64px 32px;
+      color: var(--text-muted);
+    }
+
+    .empty-state-icon {
+      font-size: 64px;
+      margin-bottom: 16px;
+    }
+
+    .empty-state h3 {
+      font-family: var(--font-heading);
+      font-size: 28px;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    /* Dashboard Tab */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .stat-card h3 {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .stat-value {
+      font-family: var(--font-heading);
+      font-size: 48px;
+    }
+
+    .stat-value.primary { color: var(--primary); }
+    .stat-value.secondary { color: var(--secondary); }
+    .stat-value.success { color: var(--success); }
+    .stat-value.recovery { color: var(--recovery); }
+
+    /* Weekly Chart */
+    .weekly-chart {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    .weekly-chart h3 {
+      font-family: var(--font-heading);
+      font-size: 24px;
+      margin-bottom: 24px;
+    }
+
+    .chart-bars {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      height: 120px;
+      gap: 12px;
+    }
+
+    .chart-bar {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bar {
+      width: 100%;
+      max-width: 40px;
+      background: var(--card-bg);
+      border-radius: 6px 6px 0 0;
+      position: relative;
+      min-height: 8px;
+    }
+
+    .bar-fill {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(to top, var(--primary), var(--secondary));
+      border-radius: 6px 6px 0 0;
+      transition: height 0.5s ease;
+    }
+
+    .bar.today .bar-fill {
+      background: linear-gradient(to top, var(--success), var(--secondary));
+    }
+
+    .bar-label {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Recovery Tab */
+    .recovery-content {
+      text-align: center;
+      padding: 64px 32px;
+    }
+
+    .recovery-icon {
+      font-size: 80px;
+      margin-bottom: 24px;
+    }
+
+    .recovery-content h2 {
+      font-family: var(--font-heading);
+      font-size: 36px;
+      margin-bottom: 16px;
+    }
+
+    .recovery-content p {
+      color: var(--text-muted);
+      max-width: 500px;
+      margin: 0 auto 32px;
+      font-size: 18px;
+    }
+
+    .recovery-quote {
+      font-family: var(--font-heading);
+      font-size: 28px;
+      color: var(--recovery);
+      font-style: italic;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(8px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      padding: 24px;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .modal {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 32px;
+      max-width: 480px;
+      width: 100%;
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 24px;
+      cursor: pointer;
+      transition: color 0.3s ease;
+    }
+
+    .modal-close:hover {
+      color: var(--text);
+    }
+
+    .modal h3 {
+      font-family: var(--font-heading);
+      font-size: 28px;
+      margin-bottom: 24px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 14px 16px;
+      background: var(--bg);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 16px;
+      transition: border-color 0.3s ease;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .form-group input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .submit-btn {
+      width: 100%;
+      background: var(--primary);
+      border: none;
+      color: var(--text);
+      padding: 16px;
+      font-family: var(--font-body);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+      margin-top: 8px;
+    }
+
+    .submit-btn:hover {
+      box-shadow: 0 4px 20px rgba(255, 77, 0, 0.4);
+    }
+
+    /* Recovery Modal */
+    .recovery-modal .modal {
+      border: 2px solid var(--recovery);
+    }
+
+    .recovery-modal h3 {
+      color: var(--recovery);
+    }
+
+    .recovery-options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .recovery-option {
+      padding: 16px;
+      border-radius: 8px;
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: center;
+    }
+
+    .recovery-option.primary {
+      background: var(--recovery);
+      border: none;
+      color: var(--bg);
+    }
+
+    .recovery-option.secondary {
+      background: transparent;
+      border: 1px solid var(--text-muted);
+      color: var(--text-muted);
+    }
+
+    .recovery-option:hover {
+      transform: scale(1.02);
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      padding: 32px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .footer-quote {
+      font-family: var(--font-heading);
+      font-size: 20px;
+      color: var(--text);
+      font-style: italic;
+      margin-bottom: 8px;
+    }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      .header {
+        padding: 16px;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .logo h1 {
+        font-size: 32px;
+      }
+
+      .nav-tabs {
+        width: 100%;
+        overflow-x: auto;
+      }
+
+      .nav-tab {
+        padding: 10px 16px;
+        font-size: 13px;
+      }
+
+      .container {
+        padding: 0 16px 32px;
+      }
+
+      .goals-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .goals-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+      }
+
+      .add-btn {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stat-value {
+        font-size: 36px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="logo">
+      <h1>STREAKSTACK</h1>
+      <span class="tagline">Accountability, not guilt</span>
+    </div>
+    <nav class="nav-tabs">
+      <button class="nav-tab active" data-tab="goals">Goals</button>
+      <button class="nav-tab" data-tab="dashboard">Dashboard</button>
+      <button class="nav-tab" data-tab="recovery">Recovery</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Goals Tab -->
+    <section id="goals" class="tab-content active">
+      <div class="goals-header">
+        <h2>YOUR GOALS</h2>
+        <button class="add-btn" id="addGoalBtn">
+          <span>+</span> Add Goal
+        </button>
+      </div>
+      <div class="goals-grid" id="goalsGrid">
+        <!-- Goals will be rendered here -->
+      </div>
+      <div class="empty-state" id="emptyState" style="display: none;">
+        <div class="empty-state-icon">🎯</div>
+        <h3>No goals yet</h3>
+        <p>Start your journey by adding your first identity-based goal.</p>
+      </div>
+    </section>
+
+    <!-- Dashboard Tab -->
+    <section id="dashboard" class="tab-content">
+      <div class="dashboard-grid">
+        <div class="stat-card">
+          <h3>Active Goals</h3>
+          <div class="stat-value primary" id="statGoals">0</div>
+        </div>
+        <div class="stat-card">
+          <h3>Total Streak Days</h3>
+          <div class="stat-value success" id="statStreakDays">0</div>
+        </div>
+        <div class="stat-card">
+          <h3>Motivation Streak</h3>
+          <div class="stat-value recovery" id="statMotivation">0</div>
+        </div>
+        <div class="stat-card">
+          <h3>Best Streak</h3>
+          <div class="stat-value secondary" id="statBestStreak">0</div>
+        </div>
+      </div>
+      <div class="weekly-chart">
+        <h3>THIS WEEK</h3>
+        <div class="chart-bars" id="weeklyChart">
+          <!-- Chart bars will be rendered here -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Recovery Tab -->
+    <section id="recovery" class="tab-content">
+      <div class="recovery-content">
+        <div class="recovery-icon">🔥</div>
+        <h2>EVERY COMEBACK STARTS WITH A SINGLE STEP</h2>
+        <p>Life happens. Missed days don't define you—your return does. StreakStack is here to help you rebuild, not beat you down.</p>
+        <div class="recovery-quote">"The secret of getting ahead is getting started."</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-quote">"We rise by lifting others."</div>
+    <p>StreakStack — Built for the long game.</p>
+  </footer>
+
+  <!-- Add Goal Modal -->
+  <div class="modal-overlay" id="addGoalModal">
+    <div class="modal">
+      <button class="modal-close" id="closeModal">&times;</button>
+      <h3>CREATE NEW GOAL</h3>
+      <form id="goalForm">
+        <div class="form-group">
+          <label for="identityInput">Identity Statement</label>
+          <input type="text" id="identityInput" placeholder="I am a person who..." required>
+        </div>
+        <div class="form-group">
+          <label for="titleInput">Goal Title</label>
+          <input type="text" id="titleInput" placeholder="Daily meditation" required>
+        </div>
+        <button type="submit" class="submit-btn">Create Goal</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Recovery Modal -->
+  <div class="modal-overlay recovery-modal" id="recoveryModal">
+    <div class="modal">
+      <h3>🌟 WELCOME BACK</h3>
+      <p style="color: var(--text-muted); margin-bottom: 8px;">You missed a day—but that's okay.</p>
+      <p style="font-family: var(--font-heading); font-size: 24px; color: var(--recovery);">Every comeback starts with a single step.</p>
+      <div class="recovery-options">
+        <button class="recovery-option primary" id="jumpBackBtn">Jump back in today</button>
+        <button class="recovery-option secondary" id="skipDayBtn">Take a breath, try tomorrow</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== DATA LAYER =====
+    const STORAGE_KEY = 'streakstack_data';
+
+    function generateId() {
+      return Date.now().toString(36) + Math.random().toString(36).substr(2);
+    }
+
+    function getToday() {
+      return new Date().toISOString().split('T')[0];
+    }
+
+    function getDaysBetween(date1, date2) {
+      const d1 = new Date(date1);
+      const d2 = new Date(date2);
+      const diff = Math.abs(d2 - d1);
+      return Math.floor(diff / (1000 * 60 * 60 * 24));
+    }
+
+    function loadData() {
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        return stored ? JSON.parse(stored) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveData(data) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {
+        console.error('Failed to save data:', e);
+      }
+    }
+
+    function initializeData() {
+      let data = loadData();
+      if (!data) {
+        data = {
+          goals: [],
+          motivationStreak: 0,
+          lastActiveDate: null
+        };
+        saveData(data);
+      }
+      return data;
+    }
+
+    // ===== UI LAYER =====
+    let appData = initializeData();
+    let currentRecoveryGoalId = null;
+
+    // Tab Navigation
+    document.querySelectorAll('.nav-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById(tab.dataset.tab).classList.add('active');
+        
+        if (tab.dataset.tab === 'dashboard') {
+          renderDashboard();
+        }
+      });
+    });
+
+    // Modal Handling
+    const addGoalModal = document.getElementById('addGoalModal');
+    const goalForm = document.getElementById('goalForm');
+
+    document.getElementById('addGoalBtn').addEventListener('click', () => {
+      addGoalModal.classList.add('active');
+      document.getElementById('identityInput').focus();
+    });
+
+    document.getElementById('closeModal').addEventListener('click', () => {
+      addGoalModal.classList.remove('active');
+    });
+
+    addGoalModal.addEventListener('click', (e) => {
+      if (e.target === addGoalModal) {
+        addGoalModal.classList.remove('active');
+      }
+    });
+
+    // Create Goal
+    goalForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const identity = document.getElementById('identityInput').value.trim();
+      const title = document.getElementById('titleInput').value.trim();
+      
+      if (!identity || !title) return;
+
+      const newGoal = {
+        id: generateId(),
+        identity: identity,
+        title: title,
+        streak: 0,
+        lastCheckIn: null,
+        createdAt: getToday()
+      };
+
+      appData.goals.push(newGoal);
+      saveData(appData);
+      
+      goalForm.reset();
+      addGoalModal.classList.remove('active');
+      renderGoals();
+    });
+
+    // Check-in
+    function checkIn(goalId) {
+      const goal = appData.goals.find(g => g.id === goalId);
+      if (!goal) return;
+
+      const today = getToday();
+      
+      if (goal.lastCheckIn === today) {
+        return; // Already checked in today
+      }
+
+      // Check if this is a recovery situation (missed a day)
+      if (goal.lastCheckIn) {
+        const daysSince = getDaysBetween(goal.lastCheckIn, today);
+        if (daysSince > 1) {
+          // Show recovery modal
+          currentRecoveryGoalId = goalId;
+          document.getElementById('recoveryModal').classList.add('active');
+          return;
+        }
+      }
+
+      // Increment streak
+      goal.streak = (goal.streak || 0) + 1;
+      goal.lastCheckIn = today;
+      
+      // Update motivation streak
+      if (appData.lastActiveDate !== today) {
+        const lastActive = appData.lastActiveDate;
+        if (lastActive) {
+          const daysSince = getDaysBetween(lastActive, today);
+          if (daysSince === 1) {
+            appData.motivationStreak++;
+          } else if (daysSince > 1) {
+            appData.motivationStreak = 1;
+          }
+        } else {
+          appData.motivationStreak = 1;
+        }
+        appData.lastActiveDate = today;
+      }
+      
+      saveData(appData);
+      renderGoals();
+    }
+
+    // Recovery Modal Actions
+    document.getElementById('jumpBackBtn').addEventListener('click', () => {
+      if (currentRecoveryGoalId) {
+        const goal = appData.goals.find(g => g.id === currentRecoveryGoalId);
+        if (goal) {
+          goal.streak = 1; // Restart with 1, not 0
+          goal.lastCheckIn = getToday();
+        }
+        appData.lastActiveDate = getToday();
+        appData.motivationStreak = (appData.motivationStreak || 0) + 1;
+        saveData(appData);
+        document.getElementById('recoveryModal').classList.remove('active');
+        currentRecoveryGoalId = null;
+        renderGoals();
+      }
+    });
+
+    document.getElementById('skipDayBtn').addEventListener('click', () => {
+      // Just close the modal, don't reset streak to 0
+      document.getElementById('recoveryModal').classList.remove('active');
+      currentRecoveryGoalId = null;
+      // Don't update anything, just let them try tomorrow
+    });
+
+    // Render Goals
+    function renderGoals() {
+      const goalsGrid = document.getElementById('goalsGrid');
+      const emptyState = document.getElementById('emptyState');
+      
+      if (appData.goals.length === 0) {
+        goalsGrid.innerHTML = '';
+        emptyState.style.display = 'block';
+        return;
+      }
+
+      emptyState.style.display = 'none';
+      const today = getToday();
+
+      goalsGrid.innerHTML = appData.goals.map(goal => {
+        const isCheckedIn = goal.lastCheckIn === today;
+        const hasStreak = goal.streak > 0;
+        const lastCheckInText = goal.lastCheckIn 
+          ? `Last: ${goal.lastCheckIn}`
+          : 'Not started';
+        
+        const cardClass = hasStreak 
+          ? (isCheckedIn ? 'streak-burning' : 'streak-recovering')
+          : '';
+
+        return `
+          <div class="goal-card ${cardClass}">
+            <div class="goal-identity">${goal.identity}</div>
+            <div class="goal-title">${goal.title}</div>
+            <div class="goal-stats">
+              <div class="streak-count">
+                <span class="flame-icon">🔥</span>
+                <span>${goal.streak}</span>
+              </div>
+              <div class="last-checkin">${lastCheckInText}</div>
+            </div>
+            <button class="checkin-btn ${isCheckedIn ? 'checked-in' : ''}" 
+                    data-goal-id="${goal.id}"
+                    ${isCheckedIn ? 'disabled' : ''}>
+              ${isCheckedIn ? '✓ Checked In' : 'Check In'}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      // Attach check-in handlers
+      document.querySelectorAll('.checkin-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!btn.disabled) {
+            checkIn(btn.dataset.goalId);
+          }
+        });
+      });
+    }
+
+    // Render Dashboard
+    function renderDashboard() {
+      const today = getToday();
+      const goals = appData.goals;
+      
+      // Calculate stats
+      const activeGoals = goals.length;
+      const totalStreakDays = goals.reduce((sum, g) => sum + (g.streak || 0), 0);
+      const bestStreak = goals.reduce((max, g) => Math.max(max, g.streak || 0), 0);
+      const motivationStreak = appData.motivationStreak || 0;
+
+      document.getElementById('statGoals').textContent = activeGoals;
+      document.getElementById('statStreakDays').textContent = totalStreakDays;
+      document.getElementById('statMotivation').textContent = motivationStreak;
+      document.getElementById('statBestStreak').textContent = bestStreak;
+
+      // Weekly chart
+      const chartContainer = document.getElementById('weeklyChart');
+      const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const todayDate = new Date();
+      const todayDayOfWeek = todayDate.getDay();
+
+      // Generate last 7 days
+      const weekDays = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(todayDate);
+        d.setDate(todayDate.getDate() - i);
+        weekDays.push({
+          label: dayNames[d.getDay()],
+          date: d.toISOString().split('T')[0],
+          isToday: i === 0
+        });
+      }
+
+      // Count check-ins per day
+      const checkInCounts = {};
+      goals.forEach(g => {
+        if (g.lastCheckIn) {
+          checkInCounts[g.lastCheckIn] = (checkInCounts[g.lastCheckIn] || 0) + 1;
+        }
+      });
+
+      const maxCheckIns = Math.max(1, ...Object.values(checkInCounts));
+
+      chartContainer.innerHTML = weekDays.map(day => {
+        const count = checkInCounts[day.date] || 0;
+        const height = maxCheckIns > 0 ? (count / maxCheckIns) * 100 : 0;
+        
+        return `
+          <div class="chart-bar ${day.isToday ? 'today' : ''}">
+            <div class="bar">
+              <div class="bar-fill" style="height: ${height}%"></div>
+            </div>
+            <div class="bar-label">${day.label}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Initialize
+    renderGoals();
+  </script>
+</body>
+</html>
